@@ -371,6 +371,21 @@ body.sheet-open #view{transform:scale(.97)}
 body.sheet-snap #view,body.sheet-snap header{transition:none!important}
 @media (prefers-reduced-motion:reduce){body.sheet-open #view{transform:none}}
 
+/* ===== Paket 5 · Veliki naslov i tab bar ===== */
+header{padding:env(safe-area-inset-top) 16px 0;height:calc(44px + env(safe-area-inset-top));box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:transparent;border-bottom:1px solid transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background-color .2s,border-color .2s}
+header .hrow{justify-content:center;width:100%}
+header h1#ttl{font-size:var(--t-headline)!important;font-weight:600!important;letter-spacing:-.01em;opacity:0;transform:translateY(4px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}
+header.compact{background:var(--hdr);border-bottom-color:var(--hdr-line);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header.compact h1#ttl{opacity:1;transform:none}
+.ltitle{padding:2px 16px 6px;max-width:640px;margin:0 auto;box-sizing:border-box}
+.ltitle h1{font-size:var(--t-large);line-height:41px;font-weight:700;letter-spacing:-.022em;color:var(--chalk);margin:0}
+.ltitle .phase{margin-top:2px}
+#view{padding-top:4px}
+:root{--nav-h:49px}
+nav button{padding:5px 2px 2px;gap:3px}
+nav button .ic,nav button .ic svg{width:24px;height:24px}
+@media (prefers-reduced-transparency:reduce){header.compact{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--panel)!important}}
+
 /* Danas */
 .wkchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .wkchip{border:1px solid var(--line);background:var(--panel2);color:var(--chalk);border-radius:999px;padding:7px 12px;font:600 13.5px inherit;cursor:pointer}
@@ -441,14 +456,15 @@ nav button{font-size:11px;letter-spacing:.01em}
 </style>
 </head>
 <body>
-<header><div class="hrow"><h1 id="ttl">Danas</h1><div class="phase" id="phase"></div></div></header>
+<header><div class="hrow"><h1 id="ttl">Danas</h1></div></header>
+<div class="ltitle"><h1 id="ttlL">Danas</h1><div class="phase" id="phase"></div></div>
 <main id="view"></main>
 <div id="bbar"></div>
 <nav id="nav"><button data-t="danas"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>Trening</button><button data-t="pregled"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg></span>Pregled</button><button data-t="program"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Treninzi</button><button data-t="vezbe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 10v4M21 10v4M6 12h12"/></svg></span>Vježbe</button><button data-t="vise"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span>Više</button></nav>
 <dialog id="dlg" class="bsheet"><div class="grab" aria-hidden="true"><i></i></div><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
 <script>
 "use strict";
-const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.1",BUILD_LABEL="Iteracija 12.1",BUILD_DATE="30.11.2026.";
+const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.2",BUILD_LABEL="Iteracija 12.2",BUILD_DATE="30.11.2026.";
 const CATALOG_VERSION=2;
 const CORE_CHOICE_ID="__core_choice__",CORE_CHOICE_LABEL="Core — po izboru";
 const PODGRUPE=["Kvadriceps","Hamstring","Gluteus","Listovi","Grudi","Leđa","Rame — front","Rame — side","Rame — rear","Biceps","Triceps","Podlaktice","Trbuh/Core","Kardio"];
@@ -1058,7 +1074,7 @@ function logsForCycle(id){return S.dnevnik.filter(l=>l.mezociklusId===id)}
 function volumeProgramCard(){const c=activeCycle(),prev=previousCycle(c),sabs=SAB().filter(x=>!x.arhiviran),B=groupFromSub(planByKey(sabs,"b")),M=groupFromSub(planByKey(sabs,"t3")),V=groupFromSub(planByKey(sabs,"t5")),PB=prev?groupFromSub(planByKey(prev.sabloni,"b")):{},PM=prev?groupFromSub(planByKey(prev.sabloni,"t3")):{},PV=prev?groupFromSub(planByKey(prev.sabloni,"t5")):{};const rows=GRUPE_ORDER.filter(g=>(B[g]||M[g]||V[g]||PB[g]||PM[g]||PV[g]));return `<div class="card"><div class="row between"><div><div class="xs">Sedmični volumen programa</div><b>${esc(c?c.naziv:"")}</b></div><span class="chip">Baza · sredina · vrh</span></div><div style="margin-top:10px">${rows.map(g=>{const cur=[B[g]||0,M[g]||0,V[g]||0],old=[PB[g]||0,PM[g]||0,PV[g]||0],delta=prev&&old[2]?Math.round((cur[2]-old[2])/old[2]*100):null,warn=delta!=null&&Math.abs(delta)>=30;return `<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="row between"><b>${esc(g)}</b><span class="num">${cur.join(" · ")}</span></div>${prev?`<div class="sm mute">${esc(prev.naziv)}: ${old.join(" · ")}${delta!=null?` · <span style="color:${warn?'var(--amber)':'var(--mute)'}">${delta>0?'+':''}${delta}% vrh</span>`:""}</div>`:""}</div>`}).join("")||`<div class="empty">Dodaj vježbe u program da bi se računao volumen.</div>`}</div><details style="margin-top:8px"><summary class="sm" style="cursor:pointer;color:var(--steel)">Detalj po podgrupama</summary><div style="margin-top:8px">${PODGRUPE.map(p=>{const b=planByKey(sabs,"b")[p]||0,m=planByKey(sabs,"t3")[p]||0,v=planByKey(sabs,"t5")[p]||0;return b||m||v?`<div class="row between sm" style="padding:5px 0"><span>${esc(p)}</span><span class="num">${b} · ${m} · ${v}</span></div>`:""}).join("")}</div></details></div>`}
 
 let TAB="danas",CTX={};function go(t,ctx){TAB=t;CTX=ctx||{};render()}$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)go(b.dataset.t)});
-function render(){if(!sesija)syncOpenPeriod();const bb=$("#bbar");if(bb&&!(TAB==="danas"&&sesija)){bb.innerHTML="";document.body.classList.remove("has-bbar")}const c=activeCycle(),n=cikNedelja(),f=faza(n,c),ph=$("#phase");ph.textContent=c&&c.pocetak?(c.otvoren?c.naziv+" · bez ciklusa":c.naziv+" · "+f.ime):"Program nije pokrenut";ph.style.display=TAB==="program"?"none":"";[...$("#nav").children].forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB?"page":"false"));const t={danas:(S.ime||"Trening"),pregled:"Pregled",program:"Treninzi",vezbe:"Vježbe",vise:"Više"}[TAB];$("#ttl").textContent=CTX.title||t;({danas:vDanas,pregled:vPregled,program:vProgram,vezbe:vVezbe,vise:vVise}[TAB])(f);window.scrollTo(0,CTX.keepScroll?window.scrollY:0)}
+function render(){if(!sesija)syncOpenPeriod();const bb=$("#bbar");if(bb&&!(TAB==="danas"&&sesija)){bb.innerHTML="";document.body.classList.remove("has-bbar")}const c=activeCycle(),n=cikNedelja(),f=faza(n,c),ph=$("#phase");ph.textContent=c&&c.pocetak?(c.otvoren?c.naziv+" · bez ciklusa":c.naziv+" · "+f.ime):"Program nije pokrenut";ph.style.display=TAB==="program"?"none":"";[...$("#nav").children].forEach(b=>b.setAttribute("aria-current",b.dataset.t===TAB?"page":"false"));const t={danas:(S.ime||"Trening"),pregled:"Pregled",program:"Treninzi",vezbe:"Vježbe",vise:"Više"}[TAB];$("#ttl").textContent=CTX.title||t;$("#ttlL").textContent=CTX.title||t;({danas:vDanas,pregled:vPregled,program:vProgram,vezbe:vVezbe,vise:vVise}[TAB])(f);window.scrollTo(0,CTX.keepScroll?window.scrollY:0)}
 
 
 /* ISTORIJA TRENINGA */
@@ -1105,7 +1121,7 @@ function detaljTreninga(key){
   const d=logs[0].datum,gr=grupisiTrening(logs),ser=logs.reduce((a,l)=>a+Number(l.serije||0),0);
   const vol=logs.reduce((a,l)=>a+(Number(l.kg)||0)*(Number(l.pon)||0)*(Number(l.serije)||0),0);
   const recap=savedWorkoutSummary(logs);
-  $("#ttl").textContent="Trening "+dmy(d);
+  $("#ttl").textContent=$("#ttlL").textContent="Trening "+dmy(d);
   $("#view").innerHTML=`
     <button class="btn sm gh" id="hNazad" style="margin-bottom:10px">‹ Nazad</button>
     ${recap?workoutSummaryHtml(recap,"history")+`<div class="btnrow" style="margin:10px 0 12px"><button class="btn gh grow" id="hShare">Podijeli rekapitulaciju</button><button class="btn gh grow" id="hPdf">Izvezi PDF</button></div>`:`<div class="card"><div class="row between"><div><div class="xs">Rekapitulacija</div><div class="num" style="font-size:28px">${ser}<span class="sm mute"> setova</span></div></div><div style="text-align:right"><div class="xs">Volumen</div><div class="num">${Math.round(vol).toLocaleString("sr")}<span class="sm mute"> kg</span></div></div></div></div><button class="btn gh" style="width:100%;margin:10px 0 12px" id="hPdf">Izvezi PDF</button>`}
@@ -2661,7 +2677,11 @@ function bindSheet(d){
     if(projected>h*0.35)sheetClose(d,vel);else d._stop=spring(y,0,vel,yy=>sheetSetY(d,yy),()=>{d._stop=null},340)};
   g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
 }
-bindSheet($("#dlg"));$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))closeDlg()});
+bindSheet($("#dlg"));
+// Large title: scrolls away with the content; the bar then shows the small centred title on a blurred background.
+(function(){const hdr=document.querySelector("header"),lt=document.querySelector(".ltitle");let on=null;
+  const upd=()=>{const c=window.scrollY>Math.max(20,(lt?lt.offsetHeight:40)-12);if(c!==on){on=c;hdr.classList.toggle("compact",c)}};
+  window.addEventListener("scroll",upd,{passive:true});upd();})();$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))closeDlg()});
 load();runMigrations();applyTheme(S.tema);requestPersistentStorage();render();
 if(S.noviKorisnik){
   openDlg(`<h2 style="font-size:22px;margin-bottom:6px">Dobrodošlica</h2><div class="sm mute" style="margin-bottom:12px">Aplikacija je prazna — biblioteka vježbi je spremna. Podaci se čuvaju samo na ovom telefonu.</div><label class="f"><span class="sm mute">Ime</span><input id="wIme" placeholder="ime i prezime"></label><label class="f"><span class="sm mute">Obraćanje u porukama (opciono)</span><input id="wVok" placeholder="kako da ti se poruke obraćaju"></label><div class="sm mute" style="margin-bottom:12px">Sljedeći koraci: <b>Treninzi</b> → napravi treninge i od njih program, zatim na ekranu <b>Trening</b> → Pokreni program.</div><button class="btn pri" style="width:100%" id="wOk">Počni</button><button class="btn gh" style="width:100%;margin-top:8px" id="wLib">Imam fajl biblioteke treninga</button><input type="file" id="wLibF" accept="application/json,.json" hidden>`);
