@@ -464,7 +464,7 @@ nav button{font-size:11px;letter-spacing:.01em}
 <dialog id="dlg" class="bsheet"><div class="grab" aria-hidden="true"><i></i></div><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
 <script>
 "use strict";
-const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.2",BUILD_LABEL="Iteracija 12.2",BUILD_DATE="30.11.2026.";
+const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.3",BUILD_LABEL="Iteracija 12.3",BUILD_DATE="30.11.2026.";
 const CATALOG_VERSION=2;
 const CORE_CHOICE_ID="__core_choice__",CORE_CHOICE_LABEL="Core — po izboru";
 const PODGRUPE=["Kvadriceps","Hamstring","Gluteus","Listovi","Grudi","Leđa","Rame — front","Rame — side","Rame — rear","Biceps","Triceps","Podlaktice","Trbuh/Core","Kardio"];
@@ -603,11 +603,11 @@ let storageWriteFailed=false;
 const THEMES={
   auto:{naziv:"Automatski",opis:"prati telefon: Light Stone / Graphite",auto:true,v:{}},
   classic:{naziv:"Classic",opis:"dosadašnji izgled",light:false,meta:"#101317",v:{}},
-  lightStone:{naziv:"Light Stone",opis:"svijetla, kamen i tamnozelena",light:true,meta:"#ECEAE4",v:{
-    "--ink":"#ECEAE4","--panel":"#FFFFFF","--panel2":"#F4F3EF","--line":"#E2DFD7","--chalk":"#1E2421","--mute":"#6E7570","--steel":"#4A524D",
+  lightStone:{naziv:"Light Stone",opis:"svijetla, kamen i tamnozelena",light:true,meta:"#DEDAD1",v:{
+    "--ink":"#DEDAD1","--panel":"#FBFAF7","--panel2":"#EFECE5","--line":"#D3CEC3","--chalk":"#1C221F","--mute":"#656C67","--steel":"#4A524D",
     "--g-deep":"#23594B","--g-lite":"#23594B","--amber":"#9A6110","--ok":"#2B7A63","--hot":"#B83E33","--on-acc":"#FFFFFF",
-    "--hdr":"rgba(236,234,228,.94)","--hdr-line":"transparent","--nav":"rgba(255,255,255,.98)","--nav-line":"rgba(30,36,33,.07)",
-    "--sep":"rgba(30,36,33,.06)","--done-bg":"#EAF1EC","--warn-bg":"#F6EEDF","--track":"#EEECE6","--ph":"#B4B8B3","--nav-ic":"#858B86","--shadow":"0 1px 2px rgba(30,36,33,.04),0 2px 10px rgba(30,36,33,.03)","--backdrop":"rgba(24,28,26,.40)"}},
+    "--hdr":"rgba(222,218,209,.94)","--hdr-line":"transparent","--nav":"rgba(251,250,247,.98)","--nav-line":"rgba(30,36,33,.07)",
+    "--sep":"rgba(30,36,33,.06)","--done-bg":"#E2ECE5","--warn-bg":"#F6EEDF","--track":"#E6E2D9","--ph":"#B4B8B3","--nav-ic":"#858B86","--shadow":"0 1px 2px rgba(30,36,33,.04),0 2px 10px rgba(30,36,33,.03)","--backdrop":"rgba(24,28,26,.40)"}},
   warmSand:{naziv:"Warm Sand",opis:"topla, bež i bronza",light:true,meta:"#F5F0E8",v:{
     "--ink":"#F5F0E8","--panel":"#FFFDF9","--panel2":"#F4EEE4","--line":"#E2D6C5","--chalk":"#2E2620","--mute":"#76685B","--steel":"#5E4A38",
     "--g-deep":"#8A5A2B","--g-lite":"#87582A","--amber":"#B5471B","--ok":"#3D7A4E","--hot":"#B3372E","--on-acc":"#FFFFFF",
