@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#101317">
 <script>
 /* Light themes need dark status-bar text; iOS reads this at app launch. */
-try{var tm=localStorage.getItem("trening_tema");if(tm)document.documentElement.setAttribute("data-theme",tm);if(tm==="lightStone"||tm==="warmSand"){document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content","default");document.documentElement.setAttribute("data-light","1")}}catch(e){}
+try{var tm=localStorage.getItem("trening_tema");if(tm==="auto")tm=(matchMedia("(prefers-color-scheme: dark)").matches?"graphite":"lightStone");if(tm)document.documentElement.setAttribute("data-theme",tm);if(tm==="lightStone"||tm==="warmSand"){document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content","default");document.documentElement.setAttribute("data-light","1")}}catch(e){}
 </script>
 <title>My Training</title>
 <link rel="manifest" href="manifest.json">
@@ -374,7 +374,7 @@ button:focus:not(:focus-visible){outline:none}
 <dialog id="dlg"><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
 <script>
 "use strict";
-const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.27.11.6",BUILD_LABEL="Iteracija 11.6",BUILD_DATE="27.11.2026.";
+const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.11.7",BUILD_LABEL="Iteracija 11.7",BUILD_DATE="30.11.2026.";
 const CATALOG_VERSION=2;
 const CORE_CHOICE_ID="__core_choice__",CORE_CHOICE_LABEL="Core — po izboru";
 const PODGRUPE=["Kvadriceps","Hamstring","Gluteus","Listovi","Grudi","Leđa","Rame — front","Rame — side","Rame — rear","Biceps","Triceps","Podlaktice","Trbuh/Core","Kardio"];
@@ -509,6 +509,7 @@ function syncLegacy(){const c=activeCycle();if(!c)return;S.ciklus={naziv:c.naziv
 let storageWriteFailed=false;
 // ---- Visual themes: same layout, different palette. Semantic colours keep their meaning (ok/amber/hot). ----
 const THEMES={
+  auto:{naziv:"Automatski",opis:"prati telefon: Light Stone / Graphite",auto:true,v:{}},
   classic:{naziv:"Classic",opis:"dosadašnji izgled",light:false,meta:"#101317",v:{}},
   lightStone:{naziv:"Light Stone",opis:"svijetla, kamen i tamnozelena",light:true,meta:"#ECEAE4",v:{
     "--ink":"#ECEAE4","--panel":"#FFFFFF","--panel2":"#F4F3EF","--line":"#E2DFD7","--chalk":"#1E2421","--mute":"#6E7570","--steel":"#4A524D",
@@ -526,18 +527,23 @@ const THEMES={
     "--hdr":"rgba(17,19,21,.94)","--hdr-line":"rgba(255,255,255,.06)","--nav":"rgba(20,23,26,.98)","--nav-line":"rgba(255,255,255,.07)",
     "--sep":"rgba(255,255,255,.07)","--shadow":"none","--backdrop":"rgba(0,0,0,.72)"}}
 };
-function applyTheme(name){
+// "Automatski" follows the phone's light/dark setting and switches live.
+const darkMQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+function resolveTheme(name){return name==="auto"?(darkMQ&&darkMQ.matches?"graphite":"lightStone"):(THEMES[name]&&!THEMES[name].auto?name:"classic")}
+if(darkMQ&&darkMQ.addEventListener)darkMQ.addEventListener("change",()=>{if(S&&S.tema==="auto")applyTheme("auto")});
+function applyTheme(choice){
+  const name=resolveTheme(choice);
   const t=THEMES[name]||THEMES.classic,root=document.documentElement;
   Object.values(THEMES).forEach(x=>Object.keys(x.v).forEach(k=>root.style.removeProperty(k)));
   Object.entries(t.v).forEach(([k,v])=>root.style.setProperty(k,v));
   if(t.light)root.setAttribute("data-light","1");else root.removeAttribute("data-light");
   root.setAttribute("data-theme",THEMES[name]?name:"classic");
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t.meta);
-  try{localStorage.setItem("trening_tema",THEMES[name]?name:"classic")}catch(e){}
+  try{localStorage.setItem("trening_tema",choice==="auto"?"auto":name)}catch(e){}
 }
 function themeCardHtml(){
   const cur=S.tema||"classic";
-  return `<div class="card"><div class="xs" style="margin-bottom:8px">Izgled aplikacije</div><div class="themeGrid">${Object.entries(THEMES).map(([k,t])=>{const v={...{"--ink":"#171B20","--panel":"#222830","--line":"#3A4350","--chalk":"#F0EEE7","--g-deep":"#0D7044","--mute":"#98A2AE"},...t.v};return `<button class="themeTile ${cur===k?"on":""}" data-theme="${k}" type="button"><div class="pv" style="background:${v["--ink"]}"><i style="background:${v["--panel"]};border:1px solid ${v["--line"]};height:26px"></i><div style="display:flex;gap:5px"><i style="background:${v["--g-deep"]};height:12px;width:40%"></i><i style="background:${v["--mute"]};height:12px;width:25%;opacity:.5"></i></div></div><div style="padding:6px 2px 2px"><b class="sm">${esc(t.naziv)}</b>${cur===k?' <span class="sm" style="color:var(--g-lite)">✓</span>':""}<div class="sm mute" style="font-size:11.5px">${esc(t.opis)}</div></div></button>`}).join("")}</div><div class="sm mute" style="margin-top:8px">Boja statusne trake (sat, baterija) se prilagođava pri sljedećem pokretanju aplikacije.</div></div>`;
+  return `<div class="card"><div class="xs" style="margin-bottom:8px">Izgled aplikacije</div><div class="themeGrid">${Object.entries(THEMES).map(([k,t])=>{const v={...{"--ink":"#171B20","--panel":"#222830","--line":"#3A4350","--chalk":"#F0EEE7","--g-deep":"#0D7044","--mute":"#98A2AE"},...t.v};const pvBg=t.auto?`linear-gradient(90deg,${THEMES.lightStone.v["--ink"]} 50%,${THEMES.graphite.v["--ink"]} 50%)`:v["--ink"];if(t.auto){v["--panel"]="#FFFFFF";v["--g-deep"]=THEMES.lightStone.v["--g-deep"]}return `<button class="themeTile ${cur===k?"on":""}" data-theme="${k}" type="button"><div class="pv" style="background:${pvBg}"><i style="background:${v["--panel"]};border:1px solid ${v["--line"]};height:26px"></i><div style="display:flex;gap:5px"><i style="background:${v["--g-deep"]};height:12px;width:40%"></i><i style="background:${v["--mute"]};height:12px;width:25%;opacity:.5"></i></div></div><div style="padding:6px 2px 2px"><b class="sm">${esc(t.naziv)}</b>${cur===k?' <span class="sm" style="color:var(--g-lite)">✓</span>':""}<div class="sm mute" style="font-size:11.5px">${esc(t.opis)}</div></div></button>`}).join("")}</div><div class="sm mute" style="margin-top:8px">Boja statusne trake (sat, baterija) se prilagođava pri sljedećem pokretanju aplikacije.</div></div>`;
 }
 function storageFailure(msg="Podaci nijesu sačuvani. Odmah napravi rezervnu kopiju."){storageWriteFailed=true;toast(msg);setTimeout(()=>{try{alert(msg)}catch(e){}},0)}
 function save(){try{syncLegacy();localStorage.setItem(KEY,JSON.stringify(S));storageWriteFailed=false;return true}catch(e){storageFailure();return false}}

@@ -428,6 +428,16 @@ async def danas_and_week_overview(t: Ctx):
     check("u toku" in txt and "prema prethodnoj" not in txt, "za sedmicu u toku ne smije se prikazivati procentualna promjena")
     check(await t.ev("document.querySelectorAll('details.grp').length") >= 2, "nema volumena po grupama")
 
+@test
+async def theme_auto_follows_phone(t: Ctx):
+    await t.setup(); await t.go("vise")
+    await t.pg.emulate_media(color_scheme="light"); await t.pg.click('[data-theme="auto"]'); await t.wait()
+    check(await t.ev("document.documentElement.getAttribute('data-theme')") == "lightStone", "Automatski u svijetlom režimu nije Light Stone")
+    await t.pg.emulate_media(color_scheme="dark"); await t.wait(200)
+    check(await t.ev("document.documentElement.getAttribute('data-theme')") == "graphite", "Automatski ne prati prelazak telefona u tamni režim")
+    await t.pg.reload(); await t.wait(500)
+    check(await t.ev("S.tema") == "auto" and await t.ev("document.documentElement.getAttribute('data-theme')") == "graphite", "Automatski se nije zadržao posle pokretanja")
+
 # ---------------------------------------------------------------- runner
 
 async def run_one(browser, fn):
