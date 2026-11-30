@@ -37,6 +37,7 @@ try{var tm=localStorage.getItem("trening_tema");if(tm==="auto")tm=(matchMedia("(
   --shadow:0 8px 24px rgba(0,0,0,.10);
   --backdrop:rgba(5,7,8,.76);
   --r:14px;
+  --ease-out:cubic-bezier(.32,.72,0,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -317,6 +318,28 @@ button{font:inherit}
 [data-theme="lightStone"] nav button[aria-current="page"] .ic{color:var(--g-deep)}
 [data-theme="lightStone"] .empty{color:var(--mute)}
 
+/* ===== Paket 1 · Dodir i odziv (Apple HIG): ≥44 pt površina, reakcija na pritisak ===== */
+button,summary,select,[data-hist],.themeTile,.wkbar,.wkchip,.chip,label.f input[type="checkbox"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,summary,[data-hist],.wkchip,.chip{-webkit-user-select:none;user-select:none}
+/* Small controls keep their look; an invisible pseudo-element extends the hit area to 44 pt */
+button.btn.sm,.chip,.wkchip,nav button,[data-ok]{position:relative}
+button.btn.sm::after,.chip::after,.wkchip::after{content:"";position:absolute;inset:-9px -4px}
+[data-open]::after{inset:-11px -7px!important}
+[data-open]{min-height:40px}
+.chip[data-rir]{min-width:40px;text-align:center}
+[data-menu]{min-height:44px!important;min-width:44px!important}
+/* Scrollable chip rows would clip the enlarged hit area: give them room */
+div[style*="overflow-x:auto"]{padding-top:9px;margin-top:-9px}
+.linkbtn{min-height:44px}
+details.grp summary{padding:4px 0}
+header .btn,#pPrev,#pNext{min-width:44px;min-height:44px}
+/* Immediate feedback on press (not on release) */
+button.btn:active{transform:scale(.97);transition:none}
+.chip:active,.wkchip:active,.linkbtn:active,[data-hist]:active,.wkbar:active,.themeTile:active,nav button:active,details.grp summary:active{opacity:.55;transition:none}
+button.btn,.chip,.wkchip,[data-hist],.wkbar,.themeTile,nav button{transition:opacity .18s var(--ease-out,ease),transform .18s var(--ease-out,ease)}
+/* Reduced transparency: solid bars instead of blur */
+@media (prefers-reduced-transparency:reduce){header,nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--panel)!important}}
+
 /* Danas */
 .wkchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .wkchip{border:1px solid var(--line);background:var(--panel2);color:var(--chalk);border-radius:999px;padding:7px 12px;font:600 13.5px inherit;cursor:pointer}
@@ -374,7 +397,7 @@ button:focus:not(:focus-visible){outline:none}
 <dialog id="dlg"><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
 <script>
 "use strict";
-const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.11.7",BUILD_LABEL="Iteracija 11.7",BUILD_DATE="30.11.2026.";
+const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.11.8",BUILD_LABEL="Iteracija 11.8",BUILD_DATE="30.11.2026.";
 const CATALOG_VERSION=2;
 const CORE_CHOICE_ID="__core_choice__",CORE_CHOICE_LABEL="Core — po izboru";
 const PODGRUPE=["Kvadriceps","Hamstring","Gluteus","Listovi","Grudi","Leđa","Rame — front","Rame — side","Rame — rear","Biceps","Triceps","Podlaktice","Trbuh/Core","Kardio"];
