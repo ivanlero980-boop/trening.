@@ -86,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--mute);font-weight:600}.chip.on{background:var(--g-deep);color:var(--chalk);border-color:var(--g-deep)}
 .bar{height:7px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}.bar>i{display:block;height:100%;background:var(--g-deep);border-radius:99px}.bar>i.full{background:var(--g-lite)}.bar>i.over{background:var(--amber)}
 .setline{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--sep)}.setline .num{font-size:15px}
-dialog{border:0;padding:0;background:none;max-width:520px;width:calc(100% - 24px);color:var(--chalk)}dialog::backdrop{background:var(--backdrop)}.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;max-height:82vh;overflow:auto}.empty{text-align:center;color:var(--mute);padding:30px 10px;font-size:14.5px}.list{display:flex;flex-direction:column;gap:8px}hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 15px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}svg.chart{width:100%;height:150px;display:block}
+dialog{border:0;padding:0;background:none;max-width:520px;width:calc(100% - 24px);color:var(--chalk)}dialog::backdrop{background:var(--backdrop)}.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;max-height:82vh;overflow:auto}.empty{text-align:center;color:var(--mute);padding:30px 10px;font-size:14.5px}.list{display:flex;flex-direction:column;gap:8px}hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 15px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.toast.act.show{pointer-events:auto}.toast.act{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 15px}.toastBtn{background:none;border:0;color:var(--g-lite);font:600 15px inherit;min-height:44px;padding:0 12px;cursor:pointer}svg.chart{width:100%;height:150px;display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* vNext-ui-fixes */
@@ -353,8 +353,23 @@ nav{box-sizing:border-box;height:calc(var(--nav-h) + env(safe-area-inset-bottom)
 nav button{padding:8px 2px 6px;justify-content:center}
 #bbar:empty{display:none}
 #bbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));z-index:29;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--nav-line);padding:10px 16px}
+body.has-bbar .toast{bottom:calc(var(--nav-h) + 86px + env(safe-area-inset-bottom))}
 body.has-bbar{padding-bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-transparency:reduce){#bbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--panel)!important}}
+
+/* ===== Paket 4 · Sheetovi odozdo ===== */
+button:disabled,button.btn:disabled{opacity:.38;cursor:default}button:disabled:active{transform:none;opacity:.38}
+dialog.bsheet{margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;padding:0;border:0;background:var(--panel);border-radius:14px 14px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.14);will-change:transform;touch-action:none;overflow:hidden}
+dialog.bsheet::backdrop{background:var(--backdrop)}
+dialog.bsheet .grab{height:22px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+dialog.bsheet .grab i{width:36px;height:5px;border-radius:3px;background:var(--mute);opacity:.45}
+dialog.bsheet .sheet{background:none;border:0;border-radius:0;box-shadow:none;max-height:calc(92vh - 22px);overflow:auto;padding:4px 16px calc(18px + env(safe-area-inset-bottom));touch-action:pan-y;overscroll-behavior:contain}
+[data-theme="lightStone"] dialog.bsheet{background:var(--panel)}
+/* Content behind the sheet steps back slightly */
+#view,header{transition:transform .32s var(--ease-out),filter .32s var(--ease-out);transform-origin:50% 0}
+body.sheet-open #view{transform:scale(.97)}
+body.sheet-snap #view,body.sheet-snap header{transition:none!important}
+@media (prefers-reduced-motion:reduce){body.sheet-open #view{transform:none}}
 
 /* Danas */
 .wkchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
@@ -430,10 +445,10 @@ nav button{font-size:11px;letter-spacing:.01em}
 <main id="view"></main>
 <div id="bbar"></div>
 <nav id="nav"><button data-t="danas"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>Trening</button><button data-t="pregled"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg></span>Pregled</button><button data-t="program"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Treninzi</button><button data-t="vezbe"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M3 10v4M21 10v4M6 12h12"/></svg></span>Vježbe</button><button data-t="vise"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span>Više</button></nav>
-<dialog id="dlg"><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
+<dialog id="dlg" class="bsheet"><div class="grab" aria-hidden="true"><i></i></div><div class="sheet" id="dlgBody"></div></dialog><div class="toast" id="toast"></div>
 <script>
 "use strict";
-const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.0",BUILD_LABEL="Iteracija 12.0",BUILD_DATE="30.11.2026.";
+const KEY="trening_v1",SESSION_KEY="trening_v1_session",PREIMPORT_KEY="trening_v1_preimport",SCHEMA_VERSION=2,MIGRATIONS_VERSION=2,LOWER_CORE_FIX_VERSION=1,BUILD_ID="2026.11.30.12.1",BUILD_LABEL="Iteracija 12.1",BUILD_DATE="30.11.2026.";
 const CATALOG_VERSION=2;
 const CORE_CHOICE_ID="__core_choice__",CORE_CHOICE_LABEL="Core — po izboru";
 const PODGRUPE=["Kvadriceps","Hamstring","Gluteus","Listovi","Grudi","Leđa","Rame — front","Rame — side","Rame — rear","Biceps","Triceps","Podlaktice","Trbuh/Core","Kardio"];
@@ -447,7 +462,9 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const dmy=s=>{const[a,b,c]=s.split("-");return c+"."+b+"."+a};
 function monday(d){const x=new Date(d+"T00:00:00");const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return iso(x)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1900)}
+function toast(m,action){const t=$("#toast");t.textContent=m;t.classList.toggle("act",!!action);
+  if(action){const b=document.createElement("button");b.type="button";b.className="toastBtn";b.textContent=action.label;b.onclick=()=>{t.classList.remove("show");action.fn()};t.appendChild(b)}
+  t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),action?4500:1900)}
 
 let S=null;
 
@@ -2436,7 +2453,7 @@ function pickVezba(pod,cb){
   });
   $("#pC").onclick=closeDlg;
 
-  $("#dlg").showModal();
+  sheetOpen($("#dlg"));
   drawList();
 }
 
@@ -2471,10 +2488,10 @@ function editCycleDialog(c){
   };
 }
 function openDlg2(html){
-  let d=$("#dlg2");if(!d){d=document.createElement("dialog");d.id="dlg2";d.innerHTML='<div class="sheet" id="dlg2Body"></div>';document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)closeDlg2()})}
-  $("#dlg2Body").innerHTML=html;d.showModal();
+  let d=$("#dlg2");if(!d){d=document.createElement("dialog");d.id="dlg2";d.className="bsheet";d.innerHTML='<div class="grab" aria-hidden="true"><i></i></div><div class="sheet" id="dlg2Body"></div>';document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)closeDlg2()});bindSheet(d)}
+  $("#dlg2Body").innerHTML=html;sheetOpen(d);
 }
-function closeDlg2(){const d=$("#dlg2");if(d&&d.open)d.close()}
+function closeDlg2(){const d=$("#dlg2");if(d)sheetClose(d)}
 
 function pickVezbaDlg2(pod,onPick,onCancel){
   let f=pod||"",q="";
@@ -2530,7 +2547,7 @@ function newProgramDialog(existing=null,opts={}){
         }
       }
       closeDlg();
-    };$("#pSave").onclick=()=>{const n=$("#pName").value.trim(),missing=weekIds.filter(x=>!x).length,err=$("#pErr");if(!n){err.textContent="Upiši naziv programa.";err.style.display="block";return}if(missing){err.textContent=`Program je podešen na ${freq} treninga nedjeljno. Popuni još ${missing} ${missing===1?"trening":"treninga"}.`;err.style.display="block";return}err.style.display="none";base.naziv=n;base.frekvencija=freq;base.treningIds=weekIds.slice();if(isEdit){const p=S.programBiblioteka.find(x=>x.id===existing.id);if(p)Object.assign(p,base)}else S.programBiblioteka.push(base);if(!save())return;closeDlg();render();if(isEdit){toast("Program sačuvan")}else if(confirm("Program je kreiran. Otvoriti biblioteku programa da ga pokreneš?")){programLibraryDialog()}else{toast("Program kreiran")}};slots();
+    };$("#pSave").onclick=()=>{const n=$("#pName").value.trim(),missing=weekIds.filter(x=>!x).length,err=$("#pErr");if(!n){err.textContent="Upiši naziv programa.";err.style.display="block";return}if(missing){err.textContent=`Program je podešen na ${freq} treninga nedjeljno. Popuni još ${missing} ${missing===1?"trening":"treninga"}.`;err.style.display="block";return}err.style.display="none";base.naziv=n;base.frekvencija=freq;base.treningIds=weekIds.slice();if(isEdit){const p=S.programBiblioteka.find(x=>x.id===existing.id);if(p)Object.assign(p,base)}else S.programBiblioteka.push(base);if(!save())return;closeDlg();render();if(isEdit){toast("Program sačuvan")}else{toast("Program kreiran",{label:"Pokreni",fn:programLibraryDialog})}};slots();
 }
 function programLibraryDialog(){
   const ps=PROG();
@@ -2600,7 +2617,51 @@ if(S.noviKorisnik){
   $("#wLibF").onchange=async()=>{const fl=$("#wLibF").files[0];if(!fl)return;try{const r=importLibrary(JSON.parse(await fl.text()));if(r){toast(`Uvezeno: ${r.nw} treninga, ${r.np} programa`);$("#wLib").textContent=`Uvezeno ✓ (${r.nw} treninga, ${r.np} programa)`}}catch(err){toast(err&&err.message?err.message:"Fajl nije ispravan")}};
   $("#wOk").onclick=()=>{S.ime=$("#wIme").value.trim();S.vokativ=$("#wVok").value.trim();delete S.noviKorisnik;save();closeDlg();render()};
 }toast("Obrisano")}}}
-function openDlg(html){$("#dlgBody").innerHTML=html;$("#dlg").showModal();const a=document.activeElement;if(a&&a.tagName==="BUTTON")a.blur()}function closeDlg(){$("#dlg").close()}$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))closeDlg()});
+function openDlg(html){$("#dlgBody").innerHTML=html;sheetOpen($("#dlg"));const a=document.activeElement;if(a&&a.tagName==="BUTTON")a.blur()}function closeDlg(){sheetClose($("#dlg"))}
+// ---- Bottom sheets (Apple HIG): slide up, follow the finger, spring to open/closed; can be caught mid-motion ----
+const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spring(from,to,v0,onUpdate,onDone,k=300){
+  const w=Math.sqrt(k);let x=from-to,v=v0,last=performance.now(),id;
+  (function step(now){const dt=Math.min((now-last)/1000,1/30);last=now;const a=-k*x-2*w*v;v+=a*dt;x+=v*dt;onUpdate(to+x);
+    if(Math.abs(x)<0.5&&Math.abs(v)<5){onUpdate(to);onDone&&onDone();return}id=requestAnimationFrame(step)})(last);
+  return()=>cancelAnimationFrame(id);
+}
+function sheetSetY(d,y){d._y=y;d.style.transform=y?`translateY(${y}px)`:"";const h=d.offsetHeight||1;d.style.setProperty("--sheet-p",String(Math.max(0,1-y/h)))}
+function sheetOpen(d){
+  if(!d._bound)bindSheet(d);
+  if(d._stop){d._stop();d._stop=null}
+  const wasOpen=d.open&&!d._closing;
+  if(d._closing){d._closing=false;d.close()}   // caught while sliding away: reopen as a modal sheet
+  if(!d.open)d.showModal();
+  document.body.classList.add("sheet-open");
+  if(wasOpen||reduceMotion()){sheetSetY(d,0);return}
+  const h=d.offsetHeight||400;sheetSetY(d,h);
+  d._stop=spring(h,0,0,y=>sheetSetY(d,y),()=>{d._stop=null},340);
+}
+function sheetClose(d,v0=0){
+  if(!d||!d.open||d._closing)return;
+  if(d._stop){d._stop();d._stop=null}
+  const finish=()=>{d._stop=null;d._closing=false;sheetSetY(d,0);d.close();if(![...document.querySelectorAll("dialog.bsheet")].some(x=>x.open))document.body.classList.remove("sheet-open")};
+  if(reduceMotion()){finish();return}
+  // Release the page at once: the sheet slides away non-modally, so taps underneath are never swallowed.
+  d._closing=true;const h=d.offsetHeight||400,y0=d._y||0;
+  const others=[...document.querySelectorAll("dialog.bsheet")].some(x=>x!==d&&x.open);
+  d.close();d.show();sheetSetY(d,y0);
+  if(!others){document.body.classList.add("sheet-snap");document.body.classList.remove("sheet-open");requestAnimationFrame(()=>document.body.classList.remove("sheet-snap"))}
+  d._stop=spring(y0,h,v0,y=>sheetSetY(d,y),finish,420);
+}
+function bindSheet(d){
+  d._bound=true;d._y=0;
+  d.addEventListener("close",()=>{if(d._closing)return;sheetSetY(d,0);if(![...document.querySelectorAll("dialog.bsheet")].some(x=>x.open))document.body.classList.remove("sheet-open")});
+  const g=d.querySelector(".grab");if(!g)return;
+  let startY=0,startSheetY=0,lastY=0,lastT=0,vel=0,drag=false;
+  g.addEventListener("pointerdown",e=>{drag=true;g.setPointerCapture(e.pointerId);if(d._stop){d._stop();d._stop=null}d._closing=false;startY=e.clientY;startSheetY=d._y||0;lastY=e.clientY;lastT=performance.now();vel=0});
+  g.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now(),dy=e.clientY-startY;let y=startSheetY+dy;if(y<0)y=y*0.2;sheetSetY(d,y);const dt=(now-lastT)/1000;if(dt>0)vel=(e.clientY-lastY)/dt;lastY=e.clientY;lastT=now});
+  const end=()=>{if(!drag)return;drag=false;if(performance.now()-lastT>100)vel=0;const h=d.offsetHeight||400,y=d._y||0,projected=y+vel*0.2;
+    if(projected>h*0.35)sheetClose(d,vel);else d._stop=spring(y,0,vel,yy=>sheetSetY(d,yy),()=>{d._stop=null},340)};
+  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+}
+bindSheet($("#dlg"));$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))closeDlg()});
 load();runMigrations();applyTheme(S.tema);requestPersistentStorage();render();
 if(S.noviKorisnik){
   openDlg(`<h2 style="font-size:22px;margin-bottom:6px">Dobrodošlica</h2><div class="sm mute" style="margin-bottom:12px">Aplikacija je prazna — biblioteka vježbi je spremna. Podaci se čuvaju samo na ovom telefonu.</div><label class="f"><span class="sm mute">Ime</span><input id="wIme" placeholder="ime i prezime"></label><label class="f"><span class="sm mute">Obraćanje u porukama (opciono)</span><input id="wVok" placeholder="kako da ti se poruke obraćaju"></label><div class="sm mute" style="margin-bottom:12px">Sljedeći koraci: <b>Treninzi</b> → napravi treninge i od njih program, zatim na ekranu <b>Trening</b> → Pokreni program.</div><button class="btn pri" style="width:100%" id="wOk">Počni</button><button class="btn gh" style="width:100%;margin-top:8px" id="wLib">Imam fajl biblioteke treninga</button><input type="file" id="wLibF" accept="application/json,.json" hidden>`);

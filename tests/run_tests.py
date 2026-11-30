@@ -438,6 +438,32 @@ async def theme_auto_follows_phone(t: Ctx):
     await t.pg.reload(); await t.wait(500)
     check(await t.ev("S.tema") == "auto" and await t.ev("document.documentElement.getAttribute('data-theme')") == "graphite", "Automatski se nije zadržao posle pokretanja")
 
+@test
+async def bottom_sheet_behaviour(t: Ctx):
+    await t.setup(); await t.new_cycle("p1"); await t.start_workout("Upper A")
+    await t.pg.click('[data-menu="0"]'); await t.wait(500)
+    check(await t.ev("document.getElementById('dlg').open&&!!document.querySelector('#dlg .grab')"), "meni se ne otvara kao sheet sa ručkom")
+    box = await t.pg.locator("#dlg .grab").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    await t.pg.mouse.move(x, y); await t.pg.mouse.down()
+    for i in range(1, 9): await t.pg.mouse.move(x, y + i * 40); await t.wait(16)
+    await t.pg.mouse.up(); await t.wait(700)
+    check(not await t.ev("document.getElementById('dlg').open"), "prevlačenje nadolje ne zatvara sheet")
+    # small drag springs back open
+    await t.pg.click('[data-menu="0"]'); await t.wait(500)
+    box = await t.pg.locator("#dlg .grab").bounding_box(); x, y = box["x"] + 10, box["y"] + 8
+    await t.pg.mouse.move(x, y); await t.pg.mouse.down()
+    for i in range(1, 4): await t.pg.mouse.move(x, y + i * 12); await t.wait(60)
+    await t.wait(120); await t.pg.mouse.up(); await t.wait(600)            # slow, short pull (no fling)
+    check(await t.ev("document.getElementById('dlg').open&&(document.getElementById('dlg')._y||0)===0"), "kratko povlačenje ne vraća sheet")
+    # page is usable right after closing (no swallowed tap while the sheet slides away)
+    await t.ev("closeDlg()")
+    await t.set_row(0, 0, 50, 8)
+    check(await t.ev("doneCount(sesija.stavke[0])") == 1, "dodir odmah posle zatvaranja sheeta je izgubljen")
+    # catching a closing sheet: reopen while it slides away
+    await t.ev("openDlg('<p>A</p>');closeDlg();openDlg('<p id=\\'again\\'>B</p>')"); await t.wait(600)
+    check(await t.ev("document.getElementById('dlg').open&&!!document.getElementById('again')&&!document.getElementById('dlg')._closing"), "ponovno otvaranje tokom zatvaranja ne radi")
+
 # ---------------------------------------------------------------- runner
 
 async def run_one(browser, fn):
