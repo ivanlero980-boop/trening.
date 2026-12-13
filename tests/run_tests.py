@@ -207,6 +207,22 @@ async def open_period_and_cycle_end_prompt(t: Ctx):
     check(names.endswith("M2"), f"naziv novog ciklusa pogrešan: {names}")
 
 @test
+async def end_cycle_early(t: Ctx):
+    await t.setup(); await t.new_cycle("p1")
+    await t.start_workout("Upper A"); await t.set_row(0, 0, 50, 8); await t.finish(); await t.close()
+    cid = await t.ev("activeCycle().id")
+    await t.go("vise"); await t.pg.click("#cEnd"); await t.wait(300)
+    check("sada" in await t.pg.inner_text("#dlgBody h2"), "nema dijaloga za prijevremeni završetak")
+    await t.pg.click("#ceLater"); await t.wait(300)
+    check(await t.ev(f"activeCycle().id==='{cid}'&&!activeCycle().kraj"), "Odustani je ipak završio ciklus")
+    await t.go("vise"); await t.pg.click("#cEnd"); await t.wait(300); await t.pg.click("#ceOpen"); await t.wait(300)
+    old = json.loads(await t.ev(f"JSON.stringify(S.mezociklusi.find(c=>c.id==='{cid}'))"))
+    check(old["status"] == "završen" and old["kraj"] == await t.ev("iso(new Date())"), f"ciklus nije zatvoren danas: {old.get('status')} {old.get('kraj')}")
+    check(await t.ev("activeCycle().otvoren===true"), "nije prešao na rad bez ciklusa")
+    await t.go("vise")
+    check(await t.ev("!document.getElementById('cEnd')"), "dugme za završetak ciklusa se nudi i bez ciklusa")
+
+@test
 async def program_switch_midweek(t: Ctx):
     await t.setup(); await t.new_cycle("p1")
     await t.start_workout("Upper A"); await t.set_row(0, 0, 50, 8); await t.finish(); await t.close()

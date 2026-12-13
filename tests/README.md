@@ -33,6 +33,7 @@ Na kraju se ispisuje `N/N testova prošlo`. Ako neki test padne, ispisuje se i r
 | `free_workout_weekly_volume_and_template` | Slobodni trening: sedmični volumen, ne dira plan, čuvanje kao šablon |
 | `same_workout_twice_in_program` | Isti trening više puta u programu, zasebni statusi |
 | `open_period_and_cycle_end_prompt` | Pitanje po završetku ciklusa, osnovne serije, rad bez ciklusa, datum kraja |
+| `end_cycle_early` | Prijevremeni završetak ciklusa: Odustani ne mijenja ništa, izbor nastavka zatvara ciklus današnjim datumom |
 | `program_switch_midweek` | Promjena programa usred sedmice, priznavanje odrađenog |
 | `archived_workouts_and_frozen_past_weeks` | Izmjena programa ne mijenja prošle sedmice ni istoriju |
 | `program_copy_only_after_save` | Kopija programa nastaje tek posle potvrde |
