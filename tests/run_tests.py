@@ -223,6 +223,32 @@ async def end_cycle_early(t: Ctx):
     check(await t.ev("!document.getElementById('cEnd')"), "dugme za završetak ciklusa se nudi i bez ciklusa")
 
 @test
+async def pause_without_program(t: Ctx):
+    await t.setup()
+    await t.ev("""()=>{const d=new Date(monday(iso(new Date()))+'T00:00:00');d.setDate(d.getDate()-14);const st=iso(d);d.setDate(d.getDate()+3);
+      const c={id:'m1',naziv:'M1',pocetak:st,trajanje:8,nedelje:weekPreset(8),deloadPct:60,status:'aktivan',sourceProgramId:'p1',programNaziv:'UL',progresija:{midAdd:1,peakAdd:2},sabloni:librarySnapshot(['u','l'],{midAdd:1,peakAdd:2})};
+      S.mezociklusi=[c];S.aktivniMezociklusId='m1';S.dnevnik.push({id:'x1',datum:iso(d),vezbaId:c.sabloni[0].stavke[0].vezbaId,kg:50,pon:8,serije:1,mezociklusId:'m1',sabId:c.sabloni[0].id,sessionId:'s0'});save();location.reload()}""")
+    await t.wait(700); await t.ev("closeDlg()")
+    await t.go("vise"); await t.pg.click("#cEnd"); await t.wait(300); await t.pg.click("#cePause"); await t.wait(300)
+    m1 = json.loads(await t.ev("JSON.stringify(S.mezociklusi.find(c=>c.id==='m1'))"))
+    yday = await t.ev("(()=>{const d=new Date();d.setDate(d.getDate()-1);return iso(d)})()")
+    check(m1["status"] == "završen" and m1["kraj"] == yday, f"ciklus nije zatvoren juče: {m1.get('status')} {m1.get('kraj')}")
+    check(await t.ev("activeCycle()===null&&S.bezPrograma===true"), "pauza nije aktivna")
+    await t.go("danas")
+    check(await t.ev("!!document.getElementById('dPause')"), "Danas ne prikazuje pauzu")
+    await t.pg.click("#dPauseFree"); await t.wait(); await t.pg.click("#fsGo"); await t.wait()
+    await t.ev("const v=S.vezbe.find(x=>x.naziv==='Hack Squat').id;sesija.stavke.push({vezbaId:v,plan:2,pon:'',odmor:'',unosi:makeSetRows(v,2,sesija.datum)});render()")
+    await t.set_row(0, 0, 100, 8); await t.finish(); await t.close()
+    check(await t.ev("S.dnevnik.filter(l=>l.mezociklusId==='m1').length") == 1, "slobodni trening u pauzi se upisao u završeni ciklus")
+    await t.pg.reload(); await t.wait(700)
+    check(await t.ev("activeCycle()===null&&S.dnevnik.filter(l=>l.mezociklusId==='m1').length===1"), "posle ponovnog otvaranja pauza ili istorija nije ista")
+    for tab in ["danas", "pregled", "program", "vezbe", "vise"]: await t.go(tab)
+    for m in ["sedmica", "mezociklus", "vezba", "tijelo"]: await t.ev(f"pregledMode='{m}';go('pregled')"); await t.wait()
+    await t.ev("startOpenPeriod(PROG().find(p=>p.id==='p1'));render()"); await t.pg.reload(); await t.wait(700)
+    check(await t.ev("!S.bezPrograma&&activeCycle().otvoren===true"), "pokretanje programa nije završilo pauzu")
+    check(await t.ev("S.dnevnik.filter(l=>l.mezociklusId==='m1').length") == 1, "pauza je naknadno pripisana završenom ciklusu")
+
+@test
 async def program_switch_midweek(t: Ctx):
     await t.setup(); await t.new_cycle("p1")
     await t.start_workout("Upper A"); await t.set_row(0, 0, 50, 8); await t.finish(); await t.close()

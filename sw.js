@@ -1,4 +1,4 @@
-const BUILD_ID="2026.12.13.12.6";
+const BUILD_ID="2026.12.13.12.7";
 const CACHE = "my-training-shell-"+BUILD_ID;
 const CORE = ["./index.html","./manifest.json"];
 const OPTIONAL = ["./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
